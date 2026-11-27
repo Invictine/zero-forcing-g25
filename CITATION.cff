@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this manuscript or verification artifact, please cite it as below."
+title: "A 25-Vertex Graph with Non-Unimodal Zero-Forcing Polynomial and Partial Minimality Bounds"
+authors:
+  - family-names: "Kishore"
+    given-names: "Anirudh"
+    email: "anirudhkishorelive@gmail.com"
+date-released: "2026-11-27"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/Invictine/zero-forcing-g25"
+keywords:
+  - "zero forcing"
+  - "zero-forcing polynomial"
+  - "unimodality"
+  - "graph polynomials"

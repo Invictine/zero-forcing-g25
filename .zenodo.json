@@ -1,0 +1,21 @@
+{
+  "title": "A 25-Vertex Graph with Non-Unimodal Zero-Forcing Polynomial and Partial Minimality Bounds",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Constructs an explicit 25-vertex graph G_25 = (K_4 U K_4 U K_6) join (4 K_2 U K_3) with non-unimodal zero-forcing polynomial Z(G_25; x) = x^20 (1616 + 1568x + 1576x^2 + 266x^3 + 25x^4 + x^5), reducing the smallest known counterexample from 81 and 73 vertices to 25. Includes partial minimality bounds ruling out all n<=9 graphs (288,265 graphs), all connected m<=7 modular quotients (853 templates), and all 8,140 mixed bipartite modular joins (m<=12, d<=6) up to n<=24, plus an exhaustive log-concavity census of all 9,114,284 trees n<=22.",
+  "creators": [
+    {
+      "name": "Kishore, Anirudh",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "keywords": [
+    "zero forcing",
+    "zero-forcing polynomial",
+    "unimodality",
+    "graph polynomials",
+    "combinatorics"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open"
+}

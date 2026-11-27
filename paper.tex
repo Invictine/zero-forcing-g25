@@ -1,0 +1,165 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\allowdisplaybreaks[1]
+\usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title[A 25-Vertex Graph with Non-Unimodal Zero-Forcing Polynomial]{A 25-Vertex Graph with Non-Unimodal Zero-Forcing Polynomial and Partial Minimality Bounds}
+\author{Anirudh Kishore}
+\address{Independent Researcher, India}
+\email{anirudhkishorelive@gmail.com}
+\date{November 27, 2026}
+
+\subjclass[2020]{Primary 05C31; Secondary 05C57, 05C69}
+\keywords{Zero forcing, zero-forcing polynomial, unimodality, log-concavity, modular decomposition, fort}
+
+\begin{document}
+
+\begin{abstract}
+Boyer et al.~(2019) asked whether every finite simple graph $G$ has a unimodal zero-forcing polynomial $Z(G;x) = \sum_{k=0}^n z(G,k)x^k$. Newton and Brimkov (Nov.~8, 2026) answered this negatively via an infinite family with smallest cited example on $81$ vertices, and Graham (Nov.~2, 2026) exhibited a $73$-vertex example, leaving the minimum order open. We cut the minimum known order from $73$ to $25$ via the $25$-vertex join
+\[
+G_{25} = (K_4 \sqcup K_4 \sqcup K_6) \vee (4K_2 \sqcup K_3),
+\]
+whose zero-forcing polynomial is $Z(G_{25};x) = x^{20}(1616 + 1568x + 1576x^2 + 266x^3 + 25x^4 + x^5)$, violating unimodality since $1616 > 1568 < 1576$. We give an elementary proof via fort blocking and confirm all $2^{25}$ subsets with two independent algorithms. On the lower-bound side, exhaustive searches rule out any non-unimodal graph on $n \le 24$ vertices among all $288{,}265$ graphs of order $n \le 9$ (also verifying Boyer et al.'s path bound and sharpening German's Theorem~4.2 exceptional prime-bag threshold to order $\le 9$), all connected $m \le 7$ modular quotients ($853$ graphs at $m=7$), and all $8{,}140$ mixed bipartite modular joins with $m \le 12$ and $d \le 6$. Finally, using an $O(n^2)$ three-state rooted-tree dynamic program, we verify that all $9{,}114{,}284$ non-isomorphic trees of order $2 \le n \le 22$ are both unimodal and log-concave.
+\end{abstract}
+
+\maketitle
+
+\noindent\textit{AI Assistance Disclosure.} Computational searches (Rust and Python scripts), literature synthesis, and initial drafting were carried out with the assistance of AI coding and reasoning systems under the author's direction. All proofs and numerical results have been independently verified with exact integer arithmetic, dual algorithms, and deliberate fault-injection controls (\texttt{verify.py}).
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple graph on $n = |V|$ vertices. Given an initial set $S \subseteq V$ of \emph{blue} vertices (with $W = V \setminus S$ \emph{white}), the \emph{zero-forcing color-change rule} allows a blue vertex with exactly one white neighbor to force that neighbor blue. The set $S$ is a \emph{zero-forcing set} if iterated applications of this rule color all of $V$~\cite{AIM2008}. Let $z(G,k)$ count zero-forcing sets of size $k$, and define the \emph{zero-forcing polynomial}~\cite{Boyer2019}
+\[
+Z(G;x) = \sum_{k=0}^n z(G,k)x^k.
+\]
+Boyer et al.~\cite[Question~1]{Boyer2019} asked whether $Z(G;x)$ is always unimodal, having shown $z(G,i) \le z(G,i+1)$ for $1 \le i < n/2$. Two November 2026 preprints settled the general question negatively: Graham~\cite{Graham2026} (building on modular fort compression of Wang~\cite{Wang2026}) constructed a $73$-vertex non-unimodal graph $(K_{32} \sqcup K_{33}) \vee 4K_2$ with valley $2096 > 1592 < 1600$, and Newton and Brimkov~\cite{NewtonBrimkov2026} constructed an infinite family with smallest explicit example $G_{24,24,23}$ on $81$ vertices ($2592 > 2403 < 2427$). Both ask two natural open questions~\cite[Questions~1--2]{NewtonBrimkov2026}:
+\begin{enumerate}
+\item \textbf{(Minimality)} What is the smallest graph with a non-unimodal zero-forcing polynomial?
+\item \textbf{(Trees)} Is $Z(T;x)$ always unimodal for every tree $T$?
+\end{enumerate}
+
+In this note we cut the record order from $73$ to $25$, tighten partial minimality bounds up to $n \le 24$ across modular and small-order regimes, and verify both unimodality and log-concavity on all trees up to $22$ vertices.
+
+\section{The 25-Vertex Counterexample $G_{25}$}
+
+Let $\sqcup$ denote disjoint union and $\vee$ denote graph join. Define the $25$-vertex graph
+\[
+G_{25} = \mathcal{L} \vee \mathcal{R}, \qquad \mathcal{L} = K_4 \sqcup K_4 \sqcup K_6, \qquad \mathcal{R} = 4K_2 \sqcup K_3.
+\]
+Thus $G_{25}$ has $3$ left clique modules of sizes $(4,4,6)$ (total $14$) and $5$ right clique modules of sizes $(2,2,2,2,3)$ (total $11$).
+
+\begin{theorem}\label{thm:g25}
+The $25$-vertex graph $G_{25}$ has zero-forcing polynomial
+\[
+Z(G_{25}; x) = x^{20}\bigl(1616 + 1568x + 1576x^2 + 266x^3 + 25x^4 + x^5\bigr).
+\]
+In particular, $z(G_{25}, 20) = 1616 > 1568 = z(G_{25}, 21) < 1576 = z(G_{25}, 22)$, so $Z(G_{25}; x)$ is not unimodal.
+\end{theorem}
+
+\begin{proof}
+A nonempty subset $F \subseteq V$ is a \emph{fort}~\cite{FastHicks2018} if no vertex outside $F$ has exactly one neighbor in $F$; every zero-forcing set intersects every fort, equivalently its white complement $W = V \setminus S$ contains no fort. Any two vertices $u, v$ in the same clique module $M$ form a fort: every vertex outside $M$ is adjacent to both $u,v$ (if on the opposite side of the join) or neither (if in another module on the same side). Therefore $W$ contains at most one vertex from each of the $8$ modules. Since every module has size $\ge 2$, every module contains at least one blue vertex.
+
+Let $r \in \{0,1,2,3\}$ and $s \in \{0,1,2,3,4,5\}$ be the numbers of left and right modules, respectively, containing a white vertex. We classify which $(r, s)$ yield a forcing set $S = V \setminus W$:
+\begin{itemize}
+\item \emph{Case $r = 0$:} All left vertices are blue, and each white vertex in a right module has a blue partner in the same clique adjacent to no other white vertex, forcing every right module internally. Thus every $0 \le s \le 5$ forces.
+\item \emph{Case $r = 1$:} If $s \le 4$, at least one right module is completely blue; any vertex in it sees the unique left white vertex as its sole white neighbor and forces it, reducing to $r = 0$. If $s = 5$, blue vertices in the white left module have $1 + 5 = 6$ white neighbors, blue vertices in the other two left modules have $5$ white neighbors, and blue vertices in every right module have $1 + 1 = 2$ white neighbors; thus $W$ is a fort and forcing fails.
+\item \emph{Case $r = 2$:} If $s = 0$, the remaining two white left vertices lie in distinct non-adjacent left cliques, and a blue vertex in each such clique sees only its module's white vertex, forcing both. If $s = 1$, the remaining all-blue left clique sees only the single white right vertex and forces it, reducing to $(r,s)=(2,0)$. If $s \ge 2$, every blue vertex sees at least $2$ white neighbors ($s \ge 2$ on the left, $r = 2$ on the right), so forcing fails.
+\item \emph{Case $r = 3$:} A blue vertex in each left clique forces its own white vertex when $s = 0$; if $s \ge 1$, every blue vertex has at least $1 + s \ge 2$ white neighbors (left) or $3$ white neighbors (right), so forcing fails.
+\end{itemize}
+
+Let $R_s$ be the sum of module-size products over $s$-element subsets of $(2,2,2,2,3)$:
+\[
+R_0 = 1, \quad R_1 = 11, \quad R_2 = 48, \quad R_3 = 104, \quad R_4 = 112, \quad R_5 = 48.
+\]
+For the left modules $(4,4,6)$, the elementary symmetric polynomials are $e_1 = 14$, $e_2 = 64$, and $e_3 = 96$. Summing valid configurations by $w = r + s = 25 - k$ gives $z(G_{25}, k) = 0$ for $k < 20$ and
+\begin{align*}
+z(G_{25}, 20) &= R_5 + e_1 R_4 = 48 + 14 \cdot 112 = 1616, \\
+z(G_{25}, 21) &= R_4 + e_1 R_3 = 112 + 14 \cdot 104 = 1568, \\
+z(G_{25}, 22) &= R_3 + e_1 R_2 + e_2 R_1 + e_3 R_0 = 104 + 14 \cdot 48 + 64 \cdot 11 + 96 = 1576, \\
+z(G_{25}, 23) &= R_2 + e_1 R_1 + e_2 R_0 = 48 + 14 \cdot 11 + 64 = 266, \\
+z(G_{25}, 24) &= R_1 + e_1 R_0 = 11 + 14 = 25, \\
+z(G_{25}, 25) &= R_0 = 1. \qedhere
+\end{align*}
+\end{proof}
+
+\section{Independent Verification and Partial Minimality Bounds}
+
+\subsection{Full $2^{25}$ verification}
+Beyond the standalone Python check (\texttt{verify.py}) testing all intra-module forts and all $56{,}700$ module-singleton white sets directly on the $25$-vertex adjacency bitmasks, two independent compiled Rust algorithms evaluated all $2^{25} = 33{,}554{,}432$ vertex subsets of $G_{25}$: (i) subset-sum-of-squares (zeta transform) fort enumeration and (ii) full backward color-change dynamic programming. Both produced $(1616, 1568, 1576, 266, 25, 1)$ for $k = 20, \dots, 25$ and $0$ for $k \le 19$.
+
+\subsection{General graphs $n \le 9$ and Boyer et al.'s path bound}
+Using Brendan McKay's exhaustive graph6 listings, we evaluated every non-isomorphic graph of order $2 \le n \le 9$ ($288{,}265$ graphs total, Table~\ref{tab:census}), checking $n \le 8$ in Python and all $274{,}668$ order-$9$ graphs in Rust by both color-change DP and fort zeta transform (zero disagreements). No graph of order $n \le 9$ violates unimodality, log-concavity ($z(G,k)^2 \ge z(G,k-1)z(G,k+1)$), or Boyer et al.'s path-extremal bound $z(G,k) \le z(P_n,k)$~\cite[Conjecture~2]{Boyer2019} (see also~\cite{MenonSingh2025}), with $P_n$ the unique equality case at each order. By German~\cite[Theorem~4.2]{German2026}, this narrows the exceptional prime-bag check for the path-extremal conjecture to prime bags of order $\le 9$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Order $n$ & Graphs & Path-bound violations & Non-unimodal & Non-log-concave & Equal to $P_n$ \\
+\midrule
+2--6 & 207 & 0 & 0 & 0 & 5 \\
+7 & 1,044 & 0 & 0 & 0 & 1 \\
+8 & 12,346 & 0 & 0 & 0 & 1 \\
+9 & 274,668 & 0 & 0 & 0 & 1 \\
+\midrule
+Total & 288,265 & 0 & 0 & 0 & 8 \\
+\bottomrule
+\end{tabular}
+\caption{Exhaustive census of all simple graphs on $2 \le n \le 9$ vertices.}
+\label{tab:census}
+\end{table}
+
+\subsection{Exhaustive modular minimality exclusions up to $n \le 24$}
+Because $G_{25}$ has $8$ clique modules in a $K_{3,5}$ quotient, we tested whether any smaller non-unimodal graph exists in adjacent modular families for $n \le 24$:
+\begin{enumerate}
+\item \emph{All connected $m \le 7$ modular quotients:} Testing every connected quotient graph of order $m \in \{4,5,6,7\}$ ($38$ labeled at $m=4$, $21$ unlabeled at $m=5$, $112$ at $m=6$, and all $853$ non-isomorphic connected $7$-vertex quotients), over every assignment of $K_1, K_{s \ge 2}, I_{s \ge 2}$ to modules and all size partitions summing to $n \le 24$, yielded zero non-unimodal graphs.
+\item \emph{Mixed bipartite modular joins ($m \le 12, d \le 6$):} Exploiting exact permutation symmetry among identical $(K_1, K_s, I_s)$ module types on both sides of $K_{d,k}$, an exhaustive scan over all $8{,}140$ mixed bipartite templates with $2 \le d \le 6$, $d \le k \le 9$, and $d+k \le 12$ across all vertex partitions summing to $n \le 24$ yielded zero non-unimodal graphs.
+\end{enumerate}
+Thus any non-unimodal graph on fewer than $25$ vertices must have $10 \le n \le 24$ and cannot arise from a connected modular quotient of width $m \le 7$ or a mixed bipartite modular join with $m \le 12, d \le 6$.
+
+\section{Exhaustive Tree Census for Question 1 ($n \le 22$)}\label{sec:trees}
+
+Let $T$ be a rooted tree $(T, r)$ and write $T_u$ for the subtree rooted at $u$ with parent $p(u)$. Partitioning subsets $S_u \subseteq V(T_u)$ into three DP states:
+\begin{itemize}
+\item $A_u(x)$: forces $T_u$ even with $p(u)$ permanently white (so $u$ can help force $p(u)$ if needed);
+\item $B_1(u;x)$: fails with $p(u)$ white, forces $T_u$ once $p(u)$ turns blue (without $p(u)$ forcing $u$);
+\item $B_2(u;x)$: forces $T_u$ only when $p(u)$ forces $u$;
+\end{itemize}
+yields an exact $O(n^2)$ polynomial recursion for $Z(T;x) = A_r(x) + B_1(r;x)$, cross-checked against brute-force forcing on all $200$ unlabeled trees of order $2 \le n \le 10$ (\texttt{verify.py}). Compiling this DP in Rust over centroid-canonical tree enumeration checked all $9{,}114{,}284$ non-isomorphic trees of orders $2 \le n \le 22$ ($18.88\text{ s}$): \textbf{zero} trees violated unimodality and \textbf{zero} violated log-concavity. Further screens across $588$ structured trees up to $n = 120$ and subdivided stars up to $n = 241$ also found zero failures, motivating a strengthened conjecture that $Z(T;x)$ is log-concave for every tree $T$.
+
+\begin{thebibliography}{10}
+
+\bibitem{AIM2008}
+AIM Minimum Rank--Special Graphs Work Group, \emph{Zero forcing sets and the minimum rank of graphs}, Linear Algebra Appl. \textbf{428} (2008), no.~7, 1628--1648.
+
+\bibitem{Boyer2019}
+K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart, \emph{The zero forcing polynomial of a graph}, Discrete Appl. Math. \textbf{258} (2019), 35--48; \href{https://arxiv.org/abs/1801.08910}{arXiv:1801.08910}.
+
+\bibitem{FastHicks2018}
+C.~C. Fast and I.~V. Hicks, \emph{Effects of vertex degrees on the zero-forcing number and propagation time of a graph}, Discrete Appl. Math. \textbf{250} (2018), 215--226.
+
+\bibitem{German2026}
+S.~German, \emph{The path-extremal conjecture for zero forcing: distance-hereditary graphs and a split-decomposition reduction}, Computing and Combinatorics (COCOON 2026), Lecture Notes in Comput. Sci., vol.~16835, Springer, 2027, pp.~409--422; \href{https://arxiv.org/abs/2605.10836}{arXiv:2605.10836v2}.
+
+\bibitem{Graham2026}
+P.~Graham, \emph{A graph whose zero-forcing polynomial is not unimodal}, preprint, Hexagon \href{https://hexagonmath.org/pdf/2611.00868v1}{2611.00868v1} (Nov.~2, 2026); \href{https://doi.org/10.5281/zenodo.23875152}{doi:10.5281/zenodo.23875152}.
+
+\bibitem{MenonSingh2025}
+K.~Menon and A.~Singh, \emph{Exploring the influence of graph operations on zero forcing sets}, Discrete Math. \textbf{348} (2025), 114516; \href{https://arxiv.org/abs/2405.01423}{arXiv:2405.01423}.
+
+\bibitem{NewtonBrimkov2026}
+T.~Newton and B.~Brimkov, \emph{Zero forcing is not unimodal}, preprint, \href{https://arxiv.org/abs/2611.11352}{arXiv:2611.11352v1} (Nov.~8, 2026).
+
+\bibitem{Wang2026}
+X.~Wang, \emph{Modular compression of leaky forts and leaky forcing polynomials}, Zenodo preprint (May 26, 2026); \href{https://doi.org/10.5281/zenodo.20388397}{doi:10.5281/zenodo.20388397}.
+
+\end{thebibliography}
+
+\end{document}
