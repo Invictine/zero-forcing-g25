@@ -6,6 +6,8 @@ authors:
     given-names: "Anirudh"
     email: "anirudhkishorelive@gmail.com"
 date-released: "2026-11-27"
+doi: "10.5281/zenodo.24590447"
+url: "https://zenodo.org/record/24590447"
 license: "CC-BY-4.0"
 repository-code: "https://github.com/Invictine/zero-forcing-g25"
 keywords:
